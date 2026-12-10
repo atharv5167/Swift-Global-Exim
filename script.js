@@ -1,9 +1,9 @@
 const slides = [
-  { title: 'Garlic powder', file: 'stock videos/garlic-powder-1080p.webm', poster: 'stock videos/posters/garlic-powder-1080p.webp' },
-  { title: 'Onion powder', file: 'stock videos/onion-powder-1080p.webm', poster: 'stock videos/posters/onion-powder-1080p.webp' },
-  { title: 'Turmeric powder', file: 'stock videos/turmeric-powder-1080p.webm', poster: 'stock videos/posters/turmeric-powder-1080p.webp' },
-  { title: 'Red chilly powder', file: 'stock videos/red-chilli-powder-1080p.webm', poster: 'stock videos/posters/red-chilli-powder-1080p.webp' },
-  { title: 'Other organic powders', file: 'stock videos/organic-powders-1080p.webm', poster: 'stock videos/posters/organic-powders-1080p.webp' }
+  { title: 'Garlic powder', file: 'stock videos/garlic-powder-1080p.mp4', poster: 'stock videos/posters/garlic-powder-1080p.webp' },
+  { title: 'Onion powder', file: 'stock videos/onion-powder-1080p.mp4', poster: 'stock videos/posters/onion-powder-1080p.webp' },
+  { title: 'Turmeric powder', file: 'stock videos/turmeric-powder-1080p.mp4', poster: 'stock videos/posters/turmeric-powder-1080p.webp' },
+  { title: 'Red chilly powder', file: 'stock videos/red-chilli-powder-1080p.mp4', poster: 'stock videos/posters/red-chilli-powder-1080p.webp' },
+  { title: 'Other organic powders', file: 'stock videos/organic-powders-1080p.mp4', poster: 'stock videos/posters/organic-powders-1080p.webp' }
 ];
 const videoLayers = [...document.querySelectorAll('.hero-video')];
 const current = document.querySelector('#slide-current');

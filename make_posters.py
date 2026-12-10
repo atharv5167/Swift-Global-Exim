@@ -6,7 +6,7 @@ ROOT = Path(__file__).parent / "stock videos"
 POSTERS = ROOT / "posters"
 POSTERS.mkdir(exist_ok=True)
 
-for video_path in ROOT.glob("*.webm"):
+for video_path in ROOT.glob("*.mp4"):
     capture = cv2.VideoCapture(str(video_path))
     ok, frame = capture.read()
     capture.release()
