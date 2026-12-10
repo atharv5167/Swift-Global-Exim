@@ -11,20 +11,43 @@ const category = document.querySelector('#slide-category');
 const progress = document.querySelector('#progress-bar');
 let index = 0;
 let activeLayer = 0;
+let transitionPending = false;
 let timer;
 let progressFrame;
 const duration = 7000;
 
+function prepareLayer(layer, slideIndex) {
+  const slide = slides[slideIndex];
+  if (layer.dataset.slideIndex === String(slideIndex) && layer.readyState > 0) return;
+  layer.pause();
+  layer.classList.remove('is-active');
+  layer.dataset.slideIndex = String(slideIndex);
+  layer.poster = slide.poster;
+  layer.preload = 'auto';
+  layer.src = slide.file;
+  layer.load();
+}
+
+function preloadNext() {
+  const nextIndex = (index + 1) % slides.length;
+  const nextLayer = videoLayers[activeLayer === 0 ? 1 : 0];
+  prepareLayer(nextLayer, nextIndex);
+}
+
 function loadSlide(nextIndex) {
+  if (transitionPending) return;
   const nextIndexNormalized = (nextIndex + slides.length) % slides.length;
   const nextLayerIndex = activeLayer === 0 ? 1 : 0;
   const nextLayer = videoLayers[nextLayerIndex];
   const currentLayer = videoLayers[activeLayer];
   const nextSlide = slides[nextIndexNormalized];
+  transitionPending = true;
+  prepareLayer(nextLayer, nextIndexNormalized);
   let activated = false;
   const activate = () => {
-    if (activated) return;
+    if (activated || nextLayer.readyState < 2) return;
     activated = true;
+    transitionPending = false;
     index = nextIndexNormalized;
     currentLayer.classList.remove('is-active');
     nextLayer.classList.add('is-active');
@@ -34,14 +57,17 @@ function loadSlide(nextIndex) {
     current.textContent = String(index + 1).padStart(2, '0');
     category.textContent = nextSlide.title;
     startProgress();
+    preloadNext();
   };
-  nextLayer.classList.remove('is-active');
-  nextLayer.poster = nextSlide.poster;
-  nextLayer.src = nextSlide.file;
-  nextLayer.load();
+  const retry = () => {
+    if (activated) return;
+    transitionPending = false;
+    window.setTimeout(() => loadSlide(nextIndexNormalized), 800);
+  };
+  nextLayer.addEventListener('loadeddata', activate, { once: true });
   nextLayer.addEventListener('canplay', activate, { once: true });
-  nextLayer.play().then(activate).catch(() => {});
-  window.setTimeout(activate, 2200);
+  nextLayer.addEventListener('error', retry, { once: true });
+  if (nextLayer.readyState >= 2) activate();
 }
 
 function initializeCarousel() {
@@ -51,9 +77,11 @@ function initializeCarousel() {
   firstLayer.src = firstSlide.file;
   firstLayer.load();
   firstLayer.play().catch(() => {});
+  firstLayer.dataset.slideIndex = '0';
   current.textContent = '01';
   category.textContent = firstSlide.title;
   startProgress();
+  preloadNext();
 }
 
 function startProgress() {
