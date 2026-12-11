@@ -44,8 +44,8 @@ function loadSlide(nextIndex) {
   transitionPending = true;
   prepareLayer(nextLayer, nextIndexNormalized);
   let activated = false;
-  const activate = () => {
-    if (activated || nextLayer.readyState < 2) return;
+  const activate = (posterFallback = false) => {
+    if (activated || (!posterFallback && nextLayer.readyState < 2)) return;
     activated = true;
     transitionPending = false;
     index = nextIndexNormalized;
@@ -58,6 +58,10 @@ function loadSlide(nextIndex) {
     category.textContent = nextSlide.title;
     startProgress();
     preloadNext();
+    if (posterFallback) {
+      const startWhenReady = () => nextLayer.play().catch(() => {});
+      nextLayer.addEventListener('canplay', startWhenReady, { once: true });
+    }
   };
   const retry = () => {
     if (activated) return;
@@ -68,6 +72,7 @@ function loadSlide(nextIndex) {
   nextLayer.addEventListener('canplay', activate, { once: true });
   nextLayer.addEventListener('error', retry, { once: true });
   if (nextLayer.readyState >= 2) activate();
+  window.setTimeout(() => activate(true), 1000);
 }
 
 function initializeCarousel() {
