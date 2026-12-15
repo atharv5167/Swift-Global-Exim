@@ -1,9 +1,9 @@
 const slides = [
-  { title: 'Garlic powder', file: 'stock videos/garlic-powder-1080p.mp4', poster: 'stock videos/posters/garlic-powder-1080p.webp' },
-  { title: 'Onion powder', file: 'stock videos/onion-powder-1080p.mp4', poster: 'stock videos/posters/onion-powder-1080p.webp' },
-  { title: 'Turmeric powder', file: 'stock videos/turmeric-powder-1080p.mp4', poster: 'stock videos/posters/turmeric-powder-1080p.webp' },
-  { title: 'Red chilly powder', file: 'stock videos/red-chilli-powder-1080p.mp4', poster: 'stock videos/posters/red-chilli-powder-1080p.webp' },
-  { title: 'Other organic powders', file: 'stock videos/organic-powders-1080p.mp4', poster: 'stock videos/posters/organic-powders-1080p.webp' }
+  { title: 'Garlic powder', file: 'stock videos/Garlic Powder.jpeg' },
+  { title: 'Onion powder', file: 'stock videos/Onion Powder.jpg' },
+  { title: 'Turmeric powder', file: 'stock videos/Tumeric Powder.jpeg' },
+  { title: 'Red chilly powder', file: 'stock videos/Red Chilli Powder.jpeg' },
+  { title: 'Other organic powders', file: 'stock videos/Other Spices.jpeg' }
 ];
 const videoLayers = [...document.querySelectorAll('.hero-video')];
 const current = document.querySelector('#slide-current');
@@ -18,14 +18,10 @@ const duration = 7000;
 
 function prepareLayer(layer, slideIndex) {
   const slide = slides[slideIndex];
-  if (layer.dataset.slideIndex === String(slideIndex) && layer.readyState > 0) return;
-  layer.pause();
+  if (layer.dataset.slideIndex === String(slideIndex) && layer.complete) return;
   layer.classList.remove('is-active');
   layer.dataset.slideIndex = String(slideIndex);
-  layer.poster = slide.poster;
-  layer.preload = 'auto';
   layer.src = slide.file;
-  layer.load();
 }
 
 function preloadNext() {
@@ -45,22 +41,19 @@ function loadSlide(nextIndex) {
   prepareLayer(nextLayer, nextIndexNormalized);
   let activated = false;
   const activate = (posterFallback = false) => {
-    if (activated || (!posterFallback && nextLayer.readyState < 2)) return;
+    if (activated || (!posterFallback && !nextLayer.complete)) return;
     activated = true;
     transitionPending = false;
     index = nextIndexNormalized;
     currentLayer.classList.remove('is-active');
     nextLayer.classList.add('is-active');
-    currentLayer.pause();
     activeLayer = nextLayerIndex;
-    nextLayer.play().catch(() => {});
     current.textContent = String(index + 1).padStart(2, '0');
     category.textContent = nextSlide.title;
     startProgress();
     preloadNext();
     if (posterFallback) {
-      const startWhenReady = () => nextLayer.play().catch(() => {});
-      nextLayer.addEventListener('canplay', startWhenReady, { once: true });
+      nextLayer.addEventListener('load', () => {}, { once: true });
     }
   };
   const retry = () => {
@@ -68,20 +61,16 @@ function loadSlide(nextIndex) {
     transitionPending = false;
     window.setTimeout(() => loadSlide(nextIndexNormalized), 800);
   };
-  nextLayer.addEventListener('loadeddata', activate, { once: true });
-  nextLayer.addEventListener('canplay', activate, { once: true });
+  nextLayer.addEventListener('load', activate, { once: true });
   nextLayer.addEventListener('error', retry, { once: true });
-  if (nextLayer.readyState >= 2) activate();
+  if (nextLayer.complete) activate();
   window.setTimeout(() => activate(true), 1000);
 }
 
 function initializeCarousel() {
   const firstSlide = slides[0];
   const firstLayer = videoLayers[0];
-  firstLayer.poster = firstSlide.poster;
   firstLayer.src = firstSlide.file;
-  firstLayer.load();
-  firstLayer.play().catch(() => {});
   firstLayer.dataset.slideIndex = '0';
   current.textContent = '01';
   category.textContent = firstSlide.title;
