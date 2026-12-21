@@ -139,31 +139,51 @@ function whatsappUrl() {
   return `https://wa.me/919529486589?text=${encodeURIComponent(text)}`;
 }
 
-enquiryForm?.addEventListener('submit', (event) => {
+enquiryForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
   const details = enquiryDetails();
   const submitButton = enquiryForm.querySelector('button[type="submit"]');
-  if (submitButton) submitButton.disabled = true;
-  successModal?.classList.add('is-open');
-  enquiryForm.reset();
-  if (productSelect) productSelect.selectedIndex = 0;
-  fetch('https://formsubmit.co/ajax/info@swiftglobalexim.com', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      _subject: 'New Swift Global Exim enquiry',
-      _template: 'table',
-      Name: details.name,
-      WhatsApp: details.phone,
-      Email: details.email,
-      Product: details.product,
-      Requirement: details.message
-    })
-  }).catch(() => {
-    if (successMessage) successMessage.textContent = 'Request received. Please also check WhatsApp if the email service is delayed.';
-  }).finally(() => {
-    if (submitButton) submitButton.disabled = false;
-  });
+  const originalButtonMarkup = submitButton?.innerHTML;
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.classList.add('is-sending');
+    submitButton.innerHTML = '<span class="button-spinner" aria-hidden="true"></span>Sending…';
+  }
+  const modalTitle = document.querySelector('#success-title');
+  const modalText = successModal?.querySelector('p');
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/info@swiftglobalexim.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: 'New Swift Global Exim enquiry',
+        _template: 'table',
+        Name: details.name,
+        WhatsApp: details.phone,
+        Email: details.email,
+        Product: details.product,
+        Requirement: details.message
+      })
+    });
+    if (!response.ok) throw new Error(`Form submission failed (${response.status})`);
+    if (modalTitle) modalTitle.textContent = 'Request sent successfully.';
+    if (modalText) modalText.textContent = 'Thank you for reaching out. We’ll get back to you shortly.';
+    successModal?.classList.add('is-open');
+    enquiryForm.reset();
+    if (productSelect) productSelect.selectedIndex = 0;
+  } catch (error) {
+    console.error('Enquiry submission failed:', error);
+    if (modalTitle) modalTitle.textContent = 'Unable to send the request.';
+    if (modalText) modalText.textContent = 'Please email info@swiftglobalexim.com directly or continue on WhatsApp.';
+    successModal?.classList.add('is-open');
+    if (successMessage) successMessage.textContent = 'The email service did not accept the request. Please try again or use WhatsApp.';
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.classList.remove('is-sending');
+      submitButton.innerHTML = originalButtonMarkup;
+    }
+  }
 });
 
 whatsappButton?.addEventListener('click', () => {
