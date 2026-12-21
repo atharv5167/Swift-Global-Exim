@@ -147,7 +147,7 @@ enquiryForm?.addEventListener('submit', (event) => {
   successModal?.classList.add('is-open');
   enquiryForm.reset();
   if (productSelect) productSelect.selectedIndex = 0;
-  fetch('https://formsubmit.co/ajax/swiftglobalexports22@gmail.com', {
+  fetch('https://formsubmit.co/ajax/info@swiftglobalexim.com', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
