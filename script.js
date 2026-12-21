@@ -149,6 +149,12 @@ enquiryForm?.addEventListener('submit', async (event) => {
     submitButton.classList.add('is-sending');
     submitButton.innerHTML = '<span class="button-spinner" aria-hidden="true"></span>Sending…';
   }
+  const sendingMessages = ['Preparing your enquiry…', 'Sending your email…', 'Waiting for confirmation…'];
+  let sendingStep = 0;
+  const sendingTimer = window.setInterval(() => {
+    sendingStep = (sendingStep + 1) % sendingMessages.length;
+    if (submitButton) submitButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span>${sendingMessages[sendingStep]}`;
+  }, 1800);
   const modalTitle = document.querySelector('#success-title');
   const modalText = successModal?.querySelector('p');
   try {
@@ -178,6 +184,7 @@ enquiryForm?.addEventListener('submit', async (event) => {
     successModal?.classList.add('is-open');
     if (successMessage) successMessage.textContent = 'The email service did not accept the request. Please try again or use WhatsApp.';
   } finally {
+    window.clearInterval(sendingTimer);
     if (submitButton) {
       submitButton.disabled = false;
       submitButton.classList.remove('is-sending');
